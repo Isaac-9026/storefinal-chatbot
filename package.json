@@ -20,8 +20,10 @@
   },
   "homepage": "https://github.com/cristhian690/storefinal-chatbot#readme",
   "dependencies": {
+    "dompurify": "^3.5.0",
     "dotenv": "^18.0.10",
     "express": "^5.3.0",
+    "marked": "^18.4.0",
     "openai": "^7.63.0",
     "pg": "^8.23.1"
   }

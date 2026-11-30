@@ -6,8 +6,46 @@ const btnEnviar = document.getElementById("btnEnviar");
 let previousResponseId = null;
 let esperando = false;
 
+if (window.marked?.use) {
+  window.marked.use({
+    gfm: true,
+    breaks: true
+  });
+}
+
 function bajarScroll() {
   mensajes.scrollTop = mensajes.scrollHeight;
+}
+
+function renderizarMarkdown(texto, contenedor) {
+  if (!window.marked || !window.DOMPurify) {
+    contenedor.textContent = texto;
+    return;
+  }
+
+  const html = window.marked.parse(String(texto ?? ""));
+  const limpio = window.DOMPurify.sanitize(html, {
+    USE_PROFILES: { html: true }
+  });
+
+  contenedor.classList.add("md-contenido");
+  contenedor.innerHTML = limpio;
+
+  contenedor.querySelectorAll("table").forEach((tabla) => {
+    const envoltura = document.createElement("div");
+    envoltura.className = "md-tabla-wrap";
+    tabla.parentNode.insertBefore(envoltura, tabla);
+    envoltura.appendChild(tabla);
+  });
+
+  contenedor.querySelectorAll("a").forEach((enlace) => {
+    enlace.target = "_blank";
+    enlace.rel = "noopener noreferrer";
+  });
+
+  contenedor.querySelectorAll('input[type="checkbox"]').forEach((check) => {
+    check.disabled = true;
+  });
 }
 
 function agregarMensaje(texto, tipo) {
@@ -16,7 +54,12 @@ function agregarMensaje(texto, tipo) {
 
   const burbuja = document.createElement("div");
   burbuja.className = "burbuja";
-  burbuja.textContent = texto;
+
+  if (tipo === "bot") {
+    renderizarMarkdown(texto, burbuja);
+  } else {
+    burbuja.textContent = texto;
+  }
 
   mensaje.appendChild(burbuja);
   mensajes.appendChild(mensaje);

@@ -10,6 +10,19 @@ const PORT = Number(process.env.PORT) || 3000;
 
 const app = express();
 app.use(express.json({ limit: "100kb" }));
+
+app.get("/vendor/marked.umd.js", (_req, res) => {
+  res.sendFile(
+    path.join(__dirname, "..", "node_modules", "marked", "lib", "marked.umd.js")
+  );
+});
+
+app.get("/vendor/purify.min.js", (_req, res) => {
+  res.sendFile(
+    path.join(__dirname, "..", "node_modules", "dompurify", "dist", "purify.min.js")
+  );
+});
+
 app.use(express.static(path.join(__dirname, "..", "public")));
 
 app.get("/api/salud", async (req, res) => {
