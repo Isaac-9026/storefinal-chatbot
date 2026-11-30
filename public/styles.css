@@ -166,3 +166,62 @@ body {
   opacity: 0.5;
   cursor: not-allowed;
 }
+
+.productos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 12px;
+  max-width: 90%;
+}
+
+.tarjeta {
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  overflow: hidden;
+  background: var(--tarjeta);
+}
+
+.tarjeta-foto {
+  width: 100%;
+  height: 130px;
+  object-fit: contain;
+  background: #fafafa;
+  border-bottom: 1px solid var(--borde);
+}
+
+.sin-foto {
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+  font-size: 18px;
+  color: var(--texto-suave);
+}
+
+.tarjeta-cuerpo {
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.tarjeta-categoria {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--texto-suave);
+}
+
+.tarjeta-nombre {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.tarjeta-precio {
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.tarjeta-detalle {
+  font-size: 12px;
+  color: var(--texto-suave);
+}

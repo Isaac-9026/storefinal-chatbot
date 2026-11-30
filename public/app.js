@@ -22,6 +22,58 @@ function agregarMensaje(texto, tipo) {
   bajarScroll();
 }
 
+function capitalizar(texto) {
+  if (!texto) return "";
+  return texto.charAt(0).toUpperCase() + texto.slice(1).toLowerCase();
+}
+
+function crearTarjeta(producto) {
+  const tarjeta = document.createElement("div");
+  tarjeta.className = "tarjeta";
+
+  const foto = document.createElement("img");
+  foto.className = "tarjeta-foto";
+  foto.src = producto.fotografia || "";
+  foto.alt = `${producto.marca} ${producto.modelo}`;
+  foto.onerror = () => {
+    const sinFoto = document.createElement("div");
+    sinFoto.className = "tarjeta-foto sin-foto";
+    sinFoto.textContent = producto.marca;
+    foto.replaceWith(sinFoto);
+  };
+
+  const cuerpo = document.createElement("div");
+  cuerpo.className = "tarjeta-cuerpo";
+
+  const categoria = document.createElement("span");
+  categoria.className = "tarjeta-categoria";
+  categoria.textContent = producto.categoria;
+
+  const nombre = document.createElement("h3");
+  nombre.className = "tarjeta-nombre";
+  nombre.textContent = `${producto.marca} ${producto.modelo}`;
+
+  const precio = document.createElement("p");
+  precio.className = "tarjeta-precio";
+  precio.textContent = `S/ ${producto.precio}`;
+
+  const detalle = document.createElement("p");
+  detalle.className = "tarjeta-detalle";
+  detalle.textContent = `Stock: ${producto.stock} · Pago: ${capitalizar(producto.metodopago)}`;
+
+  cuerpo.append(categoria, nombre, precio, detalle);
+  tarjeta.append(foto, cuerpo);
+  return tarjeta;
+}
+
+function mostrarProductos(productos) {
+  const contenedor = document.createElement("div");
+  contenedor.className = "productos";
+  productos.forEach((producto) => contenedor.appendChild(crearTarjeta(producto)));
+  mensajes.appendChild(contenedor);
+  bajarScroll();
+}
+
 function bloquearFormulario(bloquear) {
   entrada.disabled = bloquear;
   btnEnviar.disabled = bloquear;
@@ -47,6 +99,10 @@ async function enviarMensaje(texto) {
 
     previousResponseId = data.previousResponseId;
     agregarMensaje(data.respuesta, "bot");
+
+    if (Array.isArray(data.productos) && data.productos.length > 0) {
+      mostrarProductos(data.productos);
+    }
   } catch (error) {
     agregarMensaje("No pude conectarme con el servidor. Intenta de nuevo en un momento.", "bot");
   } finally {
