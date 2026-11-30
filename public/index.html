@@ -3,31 +3,91 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>STOREFINAL | Asistente virtual</title>
+  <title>StoreFinal | Asistente de compras</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+  <div class="fondo-luz luz-1"></div>
+  <div class="fondo-luz luz-2"></div>
+
   <div class="app">
-    <header class="cabecera">
-      <div class="marca">
-        <div class="logo">SF</div>
-        <div>
-          <h1>STOREFINAL</h1>
-          <p class="estado"><span class="punto"></span>Asistente virtual en línea</p>
+    <aside class="panel">
+      <p class="wordmark">StoreFinal</p>
+
+      <div class="orbe-zona">
+        <div class="esfera">
+          <div class="esfera-nucleo">
+            <div class="galaxia"></div>
+            <div class="estrellas"></div>
+            <div class="estrellas estrellas-2"></div>
+            <div class="nucleo-luz"></div>
+            <span class="palabra">laptops</span>
+            <span class="palabra">celulares</span>
+            <span class="palabra">audio</span>
+            <span class="palabra">monitores</span>
+            <span class="palabra">ofertas</span>
+            <span class="palabra">garantía</span>
+            <span class="palabra">envíos</span>
+            <span class="palabra">Visa</span>
+            <span class="palabra">teclados</span>
+            <span class="palabra">IA</span>
+          </div>
+          <div class="anillo anillo-1"></div>
+          <div class="anillo anillo-2"></div>
+          <div class="anillo anillo-3"></div>
+          <span class="chispa"></span>
+          <span class="chispa"></span>
+          <span class="chispa"></span>
+          <span class="chispa"></span>
+          <span class="chispa"></span>
+          <span class="chispa"></span>
+          <span class="chispa"></span>
+          <span class="chispa"></span>
         </div>
       </div>
-    </header>
 
-    <main id="mensajes" class="mensajes">
-      <div class="mensaje bot">
-        <div class="burbuja">¡Hola! Soy el asistente virtual de STOREFINAL. Puedo ayudarte a buscar productos, ver sus datos técnicos y resolver tus dudas sobre pagos y envíos. ¿Qué estás buscando hoy?</div>
-      </div>
-    </main>
+      <h2 class="panel-titulo">Tu asistente de tecnología, listo para ayudarte</h2>
+      <p class="panel-desc">Busca productos, compara precios y revisa sus datos técnicos en segundos.</p>
 
-    <form id="formulario" class="formulario">
-      <input id="entrada" type="text" placeholder="Escribe tu consulta..." autocomplete="off" maxlength="500" required>
-      <button id="btnEnviar" type="submit">Enviar</button>
-    </form>
+      <dl class="info">
+        <div>
+          <dt>Pagos</dt>
+          <dd>Efectivo o tarjeta Visa</dd>
+        </div>
+        <div>
+          <dt>Envíos</dt>
+          <dd>De 24 a 48 horas en la ciudad, o recojo gratis en tienda</dd>
+        </div>
+        <div>
+          <dt>Garantía</dt>
+          <dd>De 12 a 24 meses según el producto</dd>
+        </div>
+      </dl>
+    </aside>
+
+    <section class="chat">
+      <header class="cabecera">
+        <div class="orbe orbe-mini"></div>
+        <div>
+          <h1>Asistente de StoreFinal</h1>
+          <p class="estado"><span class="punto"></span>En línea</p>
+        </div>
+      </header>
+
+      <main id="mensajes" class="mensajes">
+        <div class="mensaje bot">
+          <div class="burbuja">¡Hola! Soy el asistente de StoreFinal. Puedo ayudarte a buscar productos, ver sus datos técnicos y resolver tus dudas sobre pagos y envíos. ¿Qué estás buscando hoy?</div>
+        </div>
+      </main>
+
+      <form id="formulario" class="formulario">
+        <input id="entrada" type="text" placeholder="Pregúntame algo, por ejemplo: busco una laptop" autocomplete="off" maxlength="500" aria-label="Escribe tu consulta" required>
+        <button id="btnEnviar" type="submit">Enviar</button>
+      </form>
+    </section>
   </div>
 
   <script src="app.js"></script>
