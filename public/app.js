@@ -4,6 +4,7 @@ const entrada = document.getElementById("entrada");
 const btnEnviar = document.getElementById("btnEnviar");
 
 let previousResponseId = null;
+let esperando = false;
 
 function bajarScroll() {
   mensajes.scrollTop = mensajes.scrollHeight;
@@ -57,11 +58,23 @@ function crearTarjeta(producto) {
   precio.className = "tarjeta-precio";
   precio.textContent = `S/ ${producto.precio}`;
 
-  const detalle = document.createElement("p");
-  detalle.className = "tarjeta-detalle";
-  detalle.textContent = `Stock: ${producto.stock} · Pago: ${capitalizar(producto.metodopago)}`;
+  const stock = document.createElement("p");
+  stock.className = "tarjeta-detalle";
+  stock.textContent = `${producto.stock} en stock`;
 
-  cuerpo.append(categoria, nombre, precio, detalle);
+  const pago = document.createElement("p");
+  pago.className = "tarjeta-detalle";
+  pago.textContent = `Pago con ${capitalizar(producto.metodopago)}`;
+
+  const boton = document.createElement("button");
+  boton.type = "button";
+  boton.className = "btn-tecnico";
+  boton.textContent = "Ver datos técnicos";
+  boton.addEventListener("click", () => {
+    enviarMensaje(`Quiero ver los datos técnicos del ${producto.marca} ${producto.modelo} (ID ${producto.id})`);
+  });
+
+  cuerpo.append(categoria, nombre, precio, stock, pago, boton);
   tarjeta.append(foto, cuerpo);
   return tarjeta;
 }
@@ -75,11 +88,16 @@ function mostrarProductos(productos) {
 }
 
 function bloquearFormulario(bloquear) {
+  esperando = bloquear;
   entrada.disabled = bloquear;
   btnEnviar.disabled = bloquear;
+  document.querySelectorAll(".btn-tecnico").forEach((boton) => {
+    boton.disabled = bloquear;
+  });
 }
 
 async function enviarMensaje(texto) {
+  if (esperando) return;
   agregarMensaje(texto, "usuario");
   bloquearFormulario(true);
 
