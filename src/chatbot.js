@@ -9,15 +9,20 @@ const CONFIG = {
   deploymentName: process.env.AZURE_DEPLOYMENT,
 };
 
-if (!CONFIG.endpoint || !CONFIG.apiKey || !CONFIG.deploymentName) {
-  console.error("Error: Faltan variables AZURE_* en el archivo .env");
-  process.exit(1);
-}
+let openaiClient = null;
 
-const openai = new OpenAI({
-  baseURL: CONFIG.endpoint,
-  apiKey: CONFIG.apiKey,
-});
+function getOpenAIClient() {
+  if (!CONFIG.endpoint || !CONFIG.apiKey || !CONFIG.deploymentName) {
+    throw new Error("Faltan variables AZURE_* en el archivo .env");
+  }
+  if (!openaiClient) {
+    openaiClient = new OpenAI({
+      baseURL: CONFIG.endpoint,
+      apiKey: CONFIG.apiKey,
+    });
+  }
+  return openaiClient;
+}
 
 //Lista negra (corta el flujo antes de la IA)
 const LISTA_NEGRA = ["muerte", "armas", "alcohol"];
@@ -180,6 +185,8 @@ export async function preguntar(mensaje, previousResponseId = null) {
   let inputActual = [{ role: "user", content: mensaje }];
   let ultimaRespuestaId = previousResponseId ?? undefined;
   let productosEncontrados = [];
+
+  const openai = getOpenAIClient();
 
   for (let vuelta = 0; vuelta < 5; vuelta++) {
     const response = await openai.responses.create({

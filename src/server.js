@@ -3,6 +3,7 @@ import express from "express";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { verificarConexion } from "./db.js";
+import { preguntar } from "./chatbot.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PORT = Number(process.env.PORT) || 3000;
@@ -29,30 +30,27 @@ app.get("/api/salud", async (req, res) => {
   }
 });
 
-app.post("/api/chat", (req, res) => {
+app.post("/api/chat", async (req, res) => {
   const mensaje = typeof req.body?.mensaje === "string" ? req.body.mensaje.trim() : "";
+  const previousResponseId =
+    typeof req.body?.previousResponseId === "string" && req.body.previousResponseId.trim()
+      ? req.body.previousResponseId.trim()
+      : null;
 
   if (!mensaje) {
     return res.status(400).json({ error: "Escribe un mensaje para continuar" });
   }
 
-  res.json({
-    respuesta: "¡Hola! Encontré esta computadora disponible en tienda. ¿Te gustaría ver sus datos técnicos?",
-    productos: [
-      {
-        id: 1,
-        categoria: "Informática",
-        marca: "DELL",
-        modelo: "All in One",
-        precio: 4500,
-        stock: 5,
-        disponible: true,
-        metodopago: "visa",
-        fotografia: "/img/dell-aio.jpg"
-      }
-    ],
-    previousResponseId: req.body?.previousResponseId ?? "mock_1"
-  });
+  try {
+    const resultado = await preguntar(mensaje, previousResponseId);
+    res.json(resultado);
+  } catch (error) {
+    console.error("Error en POST /api/chat:", error.message);
+    res.status(500).json({
+      error: "Ocurrió un error al procesar tu consulta.",
+      detalle: error.message,
+    });
+  }
 });
 
 app.listen(PORT, (error) => {
