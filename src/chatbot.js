@@ -170,6 +170,7 @@ REGLAS OBLIGATORIAS:
 3. Cuando el cliente pida los datos técnicos o especificaciones de un producto, usa SIEMPRE 'verEspecificaciones' con su idproducto y preséntalos de forma ordenada (puedes usar una tabla o lista).
 4. Si el cliente pregunta sobre cómo comprar, pagos, envíos, garantías o comprobantes, usa SIEMPRE 'consultarProcesoCompra'.
 5. Si el cliente consulta sobre cualquier tema que NO esté relacionado con la tienda, sus artículos electrónicos o sus servicios, indícale amablemente que tu atención es exclusiva sobre la tienda, sus productos y servicios.
+6. Nunca menciones marcas ni productos que no hayan salido de 'buscarProductos'. Si no hay resultados para lo que busca el cliente, indícale amablemente que no contamos con esa marca o producto en nuestro catálogo.
 `.trim();
 
 // CICLO PRINCIPAL DE CONVERSACIÓN
