@@ -43,6 +43,61 @@ app.get("/api/salud", async (req, res) => {
   }
 });
 
+function mapearErrorAzure(error) {
+  const status = error?.status;
+  const msg = error?.message || "";
+
+  if (msg.includes("Faltan variables AZURE_")) {
+    return {
+      status: 503,
+      error: "El servicio de IA no está configurado en el servidor.",
+    };
+  }
+  if (status === 401 || status === 403) {
+    return {
+      status: 503,
+      error: "Error de autenticación con el servicio de IA. Verifica las credenciales.",
+    };
+  }
+  if (status === 404) {
+    return {
+      status: 503,
+      error: "No se encontró el recurso o modelo de IA configurado.",
+    };
+  }
+  if (status === 429) {
+    return {
+      status: 429,
+      error: "El asistente está recibiendo muchas consultas. Intenta nuevamente en unos segundos.",
+    };
+  }
+  if (
+    status === 400 &&
+    (error?.code === "previous_response_not_found" || /previous[_\s]response/i.test(msg))
+  ) {
+    return {
+      status: 400,
+      error: "La sesión anterior expiró. Inicia una nueva conversación.",
+    };
+  }
+  if (
+    error?.name === "APIConnectionError" ||
+    error?.name === "APIConnectionTimeoutError" ||
+    error?.code === "ENOTFOUND" ||
+    error?.code === "ETIMEDOUT"
+  ) {
+    return {
+      status: 503,
+      error: "No se pudo conectar con el servicio de IA. Intenta más tarde.",
+    };
+  }
+
+  return {
+    status: 500,
+    error: "Ocurrió un error inesperado al procesar tu consulta.",
+  };
+}
+
 app.post("/api/chat", async (req, res) => {
   const mensaje = typeof req.body?.mensaje === "string" ? req.body.mensaje.trim() : "";
   const previousResponseId =
@@ -58,11 +113,9 @@ app.post("/api/chat", async (req, res) => {
     const resultado = await preguntar(mensaje, previousResponseId);
     res.json(resultado);
   } catch (error) {
-    console.error("Error en POST /api/chat:", error.message);
-    res.status(500).json({
-      error: "Ocurrió un error al procesar tu consulta.",
-      detalle: error.message,
-    });
+    console.error("Error en POST /api/chat:", error.status || "", error.message);
+    const { status, error: mensajeCliente } = mapearErrorAzure(error);
+    res.status(status).json({ error: mensajeCliente });
   }
 });
 
