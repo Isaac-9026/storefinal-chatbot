@@ -24,17 +24,19 @@ function getOpenAIClient() {
   return openaiClient;
 }
 
-//Lista negra (corta el flujo antes de la IA)
-const LISTA_NEGRA = ["muerte", "armas", "alcohol"];
+// Lista negra con variantes (corta el flujo antes de la IA)
+const PATRONES_PROHIBIDOS = [
+  /\bmuert[eoas]+\b/i, // muerte, muertes, muerto, muerta, muertos
+  /\barmas?\b/i,       // arma, armas (no bloquea "armar" ni "armario")
+  /\balcohol\w*\b/i,   // alcohol, alcoholes, alcoholico, alcoholicas
+];
 
 const normalizar = (texto) =>
   texto.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 
 function contieneTerminoProhibido(texto) {
   const limpio = normalizar(texto);
-  return LISTA_NEGRA.some((termino) =>
-    new RegExp(`\\b${termino}\\b`, "i").test(limpio)
-  );
+  return PATRONES_PROHIBIDOS.some((regex) => regex.test(limpio));
 }
 
 
@@ -172,6 +174,14 @@ REGLAS OBLIGATORIAS:
 
 // CICLO PRINCIPAL DE CONVERSACIÓN
 export async function preguntar(mensaje, previousResponseId = null) {
+  if (typeof mensaje !== "string" || !mensaje.trim()) {
+    return {
+      respuesta: "Por favor, escribe una consulta para poder ayudarte.",
+      productos: [],
+      previousResponseId,
+    };
+  }
+
   //1.Validar lista negra antes de llamar a Azure OpenAI (Req. 5)
   if (contieneTerminoProhibido(mensaje)) {
     return {
