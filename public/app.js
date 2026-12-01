@@ -5,6 +5,7 @@ const btnEnviar = document.getElementById("btnEnviar");
 
 let previousResponseId = null;
 let esperando = false;
+const saludoInicial = mensajes.innerHTML;
 
 if (window.marked?.use) {
   window.marked.use({
@@ -259,6 +260,14 @@ async function enviarMensaje(texto) {
     cargarMetricas();
   }
 }
+
+document.getElementById("btnNueva").addEventListener("click", () => {
+  if (esperando) return;
+  previousResponseId = null;
+  mensajes.innerHTML = saludoInicial;
+  entrada.value = "";
+  entrada.focus();
+});
 
 document.querySelectorAll(".sugerencia").forEach((boton) => {
   boton.addEventListener("click", () => enviarMensaje(boton.textContent));

@@ -199,6 +199,25 @@ body {
   filter: blur(5px);
 }
 
+.btn-nueva {
+  margin-left: auto;
+  height: 38px;
+  padding: 0 16px;
+  border: 1px solid var(--borde);
+  border-radius: 999px;
+  background: var(--vidrio-fuerte);
+  color: var(--texto);
+  font-family: var(--fuente);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-nueva:hover {
+  border-color: rgba(63, 208, 255, 0.5);
+  color: var(--cian);
+}
+
 .cabecera h1 {
   font-size: 17px;
   font-weight: 700;
