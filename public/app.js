@@ -148,6 +148,54 @@ function mostrarProductos(productos) {
   bajarScroll();
 }
 
+async function cargarMetricas() {
+  const lista = document.getElementById("listaMetricas");
+  const vacio = document.getElementById("metricasVacio");
+  if (!lista) return;
+
+  try {
+    const res = await fetch("/api/metricas");
+    if (!res.ok) return;
+    const data = await res.json();
+    const top = (data.mas_consultados || []).slice(0, 5);
+
+    lista.innerHTML = "";
+    vacio.hidden = top.length > 0;
+    if (top.length === 0) return;
+
+    const maximo = Math.max(...top.map((p) => p.total_consultas));
+
+    top.forEach((producto) => {
+      const item = document.createElement("li");
+
+      const fila = document.createElement("div");
+      fila.className = "metricas-fila";
+
+      const nombre = document.createElement("span");
+      nombre.className = "metricas-nombre";
+      nombre.textContent = `${producto.marca} ${producto.modelo}`;
+
+      const total = document.createElement("span");
+      total.className = "metricas-total";
+      total.textContent = producto.total_consultas === 1 ? "1 consulta" : `${producto.total_consultas} consultas`;
+
+      fila.append(nombre, total);
+
+      const barra = document.createElement("div");
+      barra.className = "metricas-barra";
+      const relleno = document.createElement("div");
+      relleno.className = "metricas-relleno";
+      relleno.style.width = `${(producto.total_consultas / maximo) * 100}%`;
+      barra.appendChild(relleno);
+
+      item.append(fila, barra);
+      lista.appendChild(item);
+    });
+  } catch (error) {
+    console.error("No se pudieron cargar las métricas", error);
+  }
+}
+
 function bloquearFormulario(bloquear) {
   esperando = bloquear;
   entrada.disabled = bloquear;
@@ -187,6 +235,7 @@ async function enviarMensaje(texto) {
   } finally {
     bloquearFormulario(false);
     entrada.focus();
+    cargarMetricas();
   }
 }
 
@@ -197,3 +246,5 @@ formulario.addEventListener("submit", (e) => {
   entrada.value = "";
   enviarMensaje(texto);
 });
+
+cargarMetricas();
