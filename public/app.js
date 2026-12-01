@@ -205,10 +205,29 @@ function bloquearFormulario(bloquear) {
   });
 }
 
+function mostrarEscribiendo() {
+  const mensaje = document.createElement("div");
+  mensaje.className = "mensaje bot";
+
+  const burbuja = document.createElement("div");
+  burbuja.className = "burbuja escribiendo";
+  burbuja.setAttribute("aria-label", "El asistente está escribiendo");
+
+  for (let i = 0; i < 3; i++) {
+    burbuja.appendChild(document.createElement("span"));
+  }
+
+  mensaje.appendChild(burbuja);
+  mensajes.appendChild(mensaje);
+  bajarScroll();
+  return mensaje;
+}
+
 async function enviarMensaje(texto) {
   if (esperando) return;
   agregarMensaje(texto, "usuario");
   bloquearFormulario(true);
+  const escribiendo = mostrarEscribiendo();
 
   try {
     const res = await fetch("/api/chat", {
@@ -218,6 +237,7 @@ async function enviarMensaje(texto) {
     });
 
     const data = await res.json();
+    escribiendo.remove();
 
     if (!res.ok) {
       agregarMensaje(data.error || "Ocurrió un error, intenta de nuevo.", "bot");
@@ -231,6 +251,7 @@ async function enviarMensaje(texto) {
       mostrarProductos(data.productos);
     }
   } catch (error) {
+    escribiendo.remove();
     agregarMensaje("No pude conectarme con el servidor. Intenta de nuevo en un momento.", "bot");
   } finally {
     bloquearFormulario(false);

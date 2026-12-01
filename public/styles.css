@@ -958,7 +958,37 @@ button:focus-visible {
   50% { opacity: 1; transform: scale(1.2); }
 }
 
+.burbuja.escribiendo {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 16px 18px;
+}
+
+.escribiendo span {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--cian);
+  box-shadow: 0 0 8px rgba(63, 208, 255, 0.8);
+  animation: rebote 1.2s ease-in-out infinite;
+}
+
+.escribiendo span:nth-child(2) {
+  animation-delay: 0.15s;
+}
+
+.escribiendo span:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+@keyframes rebote {
+  0%, 80%, 100% { transform: translateY(0); opacity: 0.4; }
+  40% { transform: translateY(-6px); opacity: 1; }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .escribiendo span,
   .orbe::before,
   .orbe::after,
   .esfera,
