@@ -496,6 +496,7 @@ body {
 }
 
 .tarjeta {
+  position: relative;
   display: flex;
   flex-direction: column;
   border: 1px solid var(--borde);
@@ -506,12 +507,15 @@ body {
 
 .tarjeta-foto {
   width: 100%;
-  height: 140px;
+  height: 150px;
   object-fit: contain;
-  background: radial-gradient(circle at 50% 120%, rgba(47, 107, 255, 0.35), rgba(255, 255, 255, 0.02) 70%);
+  padding: 8px;
+  background: #ffffff;
 }
 
 .sin-foto {
+  padding: 0;
+  background: radial-gradient(circle at 50% 120%, rgba(47, 107, 255, 0.35), rgba(255, 255, 255, 0.02) 70%);
   display: grid;
   place-items: center;
   font-size: 22px;
@@ -971,4 +975,54 @@ button:focus-visible {
   .anillo-2 { transform: rotateX(68deg) rotateY(-52deg); }
   .anillo-3 { transform: rotateX(62deg) rotateY(58deg); }
   .palabra { animation: none; opacity: 0.8; }
+}
+
+.etiqueta-estado {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border: 1px solid var(--borde);
+  border-radius: 999px;
+  background: rgba(5, 7, 26, 0.7);
+  backdrop-filter: blur(8px);
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.etiqueta-estado::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 8px currentColor;
+}
+
+.etiqueta-estado.disponible {
+  color: #34d399;
+}
+
+.etiqueta-estado.pocas {
+  color: #fbbf24;
+}
+
+.etiqueta-estado.agotado {
+  color: #f87171;
+}
+
+.etiqueta-estado.no-disponible {
+  color: #a3abc8;
+}
+
+.tarjeta-inactiva .tarjeta-foto {
+  opacity: 0.45;
+  filter: grayscale(0.6);
+}
+
+.tarjeta-inactiva .tarjeta-precio {
+  background: linear-gradient(135deg, #3a4270 0%, #586199 100%);
 }

@@ -66,6 +66,15 @@ function agregarMensaje(texto, tipo) {
   bajarScroll();
 }
 
+const formatoSoles = new Intl.NumberFormat("es-PE", { style: "currency", currency: "PEN" });
+
+function estadoProducto(producto) {
+  if (!producto.disponible) return { texto: "No disponible", clase: "no-disponible" };
+  if (Number(producto.stock) <= 0) return { texto: "Agotado", clase: "agotado" };
+  if (Number(producto.stock) <= 3) return { texto: "Últimas unidades", clase: "pocas" };
+  return { texto: "Disponible", clase: "disponible" };
+}
+
 function capitalizar(texto) {
   if (!texto) return "";
   return texto.charAt(0).toUpperCase() + texto.slice(1).toLowerCase();
@@ -99,11 +108,11 @@ function crearTarjeta(producto) {
 
   const precio = document.createElement("p");
   precio.className = "tarjeta-precio";
-  precio.textContent = `S/ ${producto.precio}`;
+  precio.textContent = formatoSoles.format(Number(producto.precio));
 
   const stock = document.createElement("p");
   stock.className = "tarjeta-detalle";
-  stock.textContent = `${producto.stock} en stock`;
+  stock.textContent = Number(producto.stock) > 0 ? `${producto.stock} en stock` : "Sin stock por ahora";
 
   const pago = document.createElement("p");
   pago.className = "tarjeta-detalle";
@@ -118,7 +127,16 @@ function crearTarjeta(producto) {
   });
 
   cuerpo.append(categoria, nombre, precio, stock, pago, boton);
-  tarjeta.append(foto, cuerpo);
+  const estado = estadoProducto(producto);
+  const etiqueta = document.createElement("span");
+  etiqueta.className = `etiqueta-estado ${estado.clase}`;
+  etiqueta.textContent = estado.texto;
+
+  if (estado.clase === "agotado" || estado.clase === "no-disponible") {
+    tarjeta.classList.add("tarjeta-inactiva");
+  }
+
+  tarjeta.append(foto, etiqueta, cuerpo);
   return tarjeta;
 }
 
