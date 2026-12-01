@@ -200,7 +200,7 @@ function bloquearFormulario(bloquear) {
   esperando = bloquear;
   entrada.disabled = bloquear;
   btnEnviar.disabled = bloquear;
-  document.querySelectorAll(".btn-tecnico").forEach((boton) => {
+  document.querySelectorAll(".btn-tecnico, .sugerencia").forEach((boton) => {
     boton.disabled = bloquear;
   });
 }
@@ -259,6 +259,10 @@ async function enviarMensaje(texto) {
     cargarMetricas();
   }
 }
+
+document.querySelectorAll(".sugerencia").forEach((boton) => {
+  boton.addEventListener("click", () => enviarMensaje(boton.textContent));
+});
 
 formulario.addEventListener("submit", (e) => {
   e.preventDefault();
