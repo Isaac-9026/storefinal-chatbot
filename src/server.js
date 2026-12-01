@@ -2,7 +2,7 @@ import "dotenv/config";
 import express from "express";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { verificarConexion } from "./db.js";
+import { verificarConexion, obtenerMasConsultados } from "./db.js";
 import { preguntar } from "./chatbot.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -39,6 +39,21 @@ app.get("/api/salud", async (req, res) => {
       ok: false,
       db: "desconectada",
       detalle: error.message,
+    });
+  }
+});
+
+app.get("/api/metricas", async (_req, res) => {
+  try {
+    const masConsultados = await obtenerMasConsultados();
+    res.json({
+      total_productos_consultados: masConsultados.length,
+      mas_consultados: masConsultados,
+    });
+  } catch (error) {
+    console.error("Error en GET /api/metricas:", error.message);
+    res.status(500).json({
+      error: "No se pudieron obtener las métricas de consultas.",
     });
   }
 });
