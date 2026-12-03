@@ -110,7 +110,7 @@ const tools = [
         },
         categoria: {
           type: "string",
-          description: "Categoría del producto (Informática, Laptops, Monitores, Periféricos, Audio). Usa '' si no aplica.",
+          description: "Categoría exacta del producto (Informática, Laptops, Monitores, Periféricos, Audio). Usa '' si ya estás buscando por 'consulta' (ej. 'mouse', 'teclado', 'laptop') o si no aplica.",
         },
         precioMax: {
           type: ["number", "null"],
@@ -233,9 +233,15 @@ export async function preguntar(mensaje, previousResponseId = null) {
         try {
           resultado = await funciones[llamada.name](args);
 
-          // Capturamos los productos para devolverlos al frontend (tarjetas)
+          // Capturamos los productos sin duplicados para devolverlos al frontend (tarjetas)
           if (llamada.name === "buscarProductos" && Array.isArray(resultado)) {
-            productosEncontrados = resultado;
+            const vistos = new Set(productosEncontrados.map((p) => p.id));
+            for (const prod of resultado) {
+              if (!vistos.has(prod.id)) {
+                vistos.add(prod.id);
+                productosEncontrados.push(prod);
+              }
+            }
           }
         } catch (e) {
           resultado = { error: e.message };

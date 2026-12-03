@@ -19,15 +19,29 @@ export async function verificarConexion() {
   return rows[0];
 }
 
-// Requisito 1: Buscar productos por texto (marca, modelo, categoría, descripción) o precio máximo
-export async function buscarProductos({ consulta, categoria, precioMax } = {}) {
-  const texto = (consulta ?? "").trim();
-  const cat = (categoria ?? "").trim();
+function normalizarPalabra(palabra) {
+  if (palabra.length > 4 && /[nrl]es$/i.test(palabra)) {
+    return palabra.slice(0, -2);
+  }
+  if (palabra.length > 3 && /s$/i.test(palabra) && !/(us|is|ss)$/i.test(palabra)) {
+    return palabra.slice(0, -1);
+  }
+  return palabra;
+}
+
+function tokenizarConsulta(texto) {
+  return texto
+    .split(/\s+/)
+    .map((p) => normalizarPalabra(p.trim()))
+    .filter(Boolean);
+}
+
+async function ejecutarBusqueda({ palabras = [], cat = "", precioMax = null }) {
   const condiciones = [];
   const valores = [];
 
-  if (texto) {
-    valores.push(`%${texto}%`);
+  for (const palabra of palabras) {
+    valores.push(`%${palabra}%`);
     const i = valores.length;
     condiciones.push(
       `(unaccent(marca) ILIKE unaccent($${i})
@@ -59,6 +73,27 @@ export async function buscarProductos({ consulta, categoria, precioMax } = {}) {
   `;
 
   const { rows } = await pool.query(sql, valores);
+  return rows;
+}
+
+// Requisito 1: Buscar productos por texto (marca, modelo, categoría, descripción) o precio máximo
+export async function buscarProductos({ consulta, categoria, precioMax } = {}) {
+  const texto = (consulta ?? "").trim();
+  const cat = (categoria ?? "").trim();
+  const palabras = texto ? tokenizarConsulta(texto) : [];
+
+  let rows = await ejecutarBusqueda({ palabras, cat, precioMax });
+
+  // Si la IA combinó consulta + categoría incompatible (ej. mouse + Periféricos), reintentar solo por consulta
+  if (rows.length === 0 && cat && palabras.length > 0) {
+    rows = await ejecutarBusqueda({ palabras, cat: "", precioMax });
+  }
+
+  // Si solo envió una categoría inexacta (ej. "Computadoras" o "Teclados"), buscarla como texto libre
+  if (rows.length === 0 && cat && palabras.length === 0) {
+    rows = await ejecutarBusqueda({ palabras: tokenizarConsulta(cat), cat: "", precioMax });
+  }
+
   return rows;
 }
 
@@ -103,7 +138,6 @@ export async function verEspecificaciones({ idproducto }) {
   };
 }
 
-//Extra: Reporte de productos más consultados (para video)
 export async function obtenerMasConsultados() {
   const { rows } = await pool.query(`
     SELECT p.id, p.marca, p.modelo, COUNT(c.id)::int AS total_consultas
